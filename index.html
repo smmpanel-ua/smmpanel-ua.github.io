@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API SMMPanel: як підключити послуги до свого сайту або бота</title>
+<meta name="description" content="Приклади запитів до API SMMPanel для PHP, Python і Node.js: список послуг, замовлення, статуси, докрутка, баланс і розбір помилок.">
+<link rel="canonical" href="https://smmpanel-ua.github.io/">
+<style>
+:root{--bg:#fff;--ink:#16202e;--soft:#5a6675;--line:#dfe5ec;--card:#f5f8fb;--accent:#1457d9;--code:#0f1b2d;--codeink:#e6edf6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1620;--ink:#e8eef5;--soft:#9aa8b8;--line:#263342;--card:#17212e;--accent:#7fb0ff;--code:#0a1119;--codeink:#dbe6f3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:56px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.15;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:25px;line-height:1.25;margin:52px 0 12px}
+h3{font-size:18px;margin:26px 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:19px;color:var(--soft);max-width:36em}
+a{color:var(--accent)}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+.go a{padding:12px 20px;border-radius:10px;border:1px solid var(--accent);text-decoration:none;font-weight:600}
+.go a:first-child{background:var(--accent);color:var(--bg)}
+pre{background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:12px;overflow-x:auto;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0 0 16px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+:not(pre)>code{background:var(--card);padding:2px 6px;border-radius:5px}
+.wide{overflow-x:auto;margin:0 0 16px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft)}
+li{margin:0 0 8px}
+footer{margin-top:64px;padding-top:22px;padding-bottom:44px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>API SMMPanel</h1>
+<p class="lead">Одна адреса, один ключ і п'ять дій. Ця сторінка показує, як продавати послуги SMMPanel на своєму сайті, у боті або в окремій панелі.</p>
+<p class="go"><a href="https://smmpanel.com.ua/panel/auth/signup">Отримати ключ</a><a href="https://github.com/smmpanel-ua/smmpanel-api">Код на GitHub</a></p>
+</header>
+<main>
+<h2>Перший запит</h2>
+<p>Зареєструйтесь у <a href="https://smmpanel.com.ua/panel/">панелі SMMPanel</a> і скопіюйте ключ зі сторінки <a href="https://smmpanel.com.ua/panel/api/docs">документації</a>. Щоб перевірити ключ, запитайте баланс:</p>
+<pre>curl -d "action=balance" --data-urlencode "key=ВАШ_КЛЮЧ" https://smmpanel.com.ua/api/v2</pre>
+<p>Правильний ключ поверне суму і валюту:</p>
+<pre>{"balance": "100.84292", "currency": "USD"}</pre>
+
+<h2>Що вміє API</h2>
+<div class="wide"><table>
+<thead><tr><th>Дія</th><th>Параметри</th><th>Відповідь</th></tr></thead>
+<tbody>
+<tr><td><code>services</code></td><td>немає</td><td>Список послуг: номер, назва, ціна, мінімум, максимум, чи є докрутка</td></tr>
+<tr><td><code>add</code></td><td><code>service</code>, <code>link</code>, <code>quantity</code> або <code>comments</code></td><td>Номер замовлення</td></tr>
+<tr><td><code>status</code></td><td><code>order</code> або <code>orders</code>, до 100 номерів через кому</td><td>Статус, стартове число, залишок, вартість</td></tr>
+<tr><td><code>refill</code></td><td><code>order</code></td><td>Номер докрутки</td></tr>
+<tr><td><code>balance</code></td><td>немає</td><td>Баланс і валюта</td></tr>
+</tbody></table></div>
+<p>До кожного запиту додайте <code>key</code>. Для поступового запуску в <code>add</code> є ще <code>runs</code>, кількість запусків, та <code>interval</code>, пауза між ними.</p>
+
+<h2>Замовлення своїм кодом</h2>
+<p>Візьміть із <a href="https://github.com/smmpanel-ua/smmpanel-api">репозиторію</a> один файл для своєї мови. Сторонні бібліотеки не потрібні.</p>
+<h3>PHP</h3>
+<pre>require 'SmmPanel.php';
+
+$panel = new SmmPanel(getenv('SMMPANEL_KEY'));
+$order = $panel->order(service: 1, link: 'https://t.me/your_channel', quantity: 100);
+echo $panel->status($order)['status'];</pre>
+<h3>Python</h3>
+<pre>import os
+from smmpanel import SmmPanel
+
+panel = SmmPanel(os.environ["SMMPANEL_KEY"])
+order = panel.order(service=1, link="https://t.me/your_channel", quantity=100)
+print(panel.status(order)["status"])</pre>
+<h3>Node.js</h3>
+<pre>const { SmmPanel } = require('./smmpanel');
+
+const panel = new SmmPanel(process.env.SMMPANEL_KEY);
+const order = await panel.order({ service: 1, link: 'https://t.me/your_channel', quantity: 100 });
+console.log((await panel.status(order)).status);</pre>
+
+<h2>Де найчастіше помиляються</h2>
+<ul>
+<li>Помилка приходить із кодом 200. Дивіться на поле <code>error</code>, а не лише на код відповіді.</li>
+<li>Кількість має бути між <code>min</code> і <code>max</code> послуги. Обидва числа є у відповіді <code>services</code>.</li>
+<li>Номери послуг і ціни змінюються, тому оновлюйте список, а не записуйте його в код назавжди.</li>
+<li>Якщо статус <code>Partial</code>, замовлення виконано не повністю. Скільки не вистачило, показує <code>remains</code>.</li>
+<li>Ключ тримайте на сервері. У коді сторінки його побачить будь-хто.</li>
+</ul>
+
+<h2>Які послуги можна продавати</h2>
+<p>Каталог охоплює <a href="https://smmpanel.com.ua/instagram/">Instagram</a>, <a href="https://smmpanel.com.ua/tiktok/">TikTok</a>, <a href="https://smmpanel.com.ua/telegram/">Telegram</a>, <a href="https://smmpanel.com.ua/youtube/">YouTube</a>, Facebook, Twitch та інші мережі. Повний список із вашими цінами поверне <code>services</code>.</p>
+</main>
+<footer>
+<p><a href="https://smmpanel.com.ua/">SMMPanel</a> · питання щодо API: <a href="https://t.me/smpanel_support">Telegram</a></p>
+</footer>
+</body>
+</html>
